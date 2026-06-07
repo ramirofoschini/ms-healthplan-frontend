@@ -1,0 +1,95 @@
+<h1>Cotizar</h1>
+<p class="muted">Simulá el precio de un plan para un cliente y su grupo familiar.</p>
+
+@if (loadingData()) {
+  <p class="spinner">Cargando datos…</p>
+} @else if (loadError()) {
+  <div class="alert alert-error">{{ loadError() }}</div>
+} @else {
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-grid">
+      <div class="field">
+        <label>Plan</label>
+        <select class="input" formControlName="planId">
+          <option [ngValue]="null" disabled>Elegí un plan</option>
+          @for (plan of plans(); track plan.id) {
+            <option [ngValue]="plan.id">{{ plan.name }}</option>
+          }
+        </select>
+        @if (plans().length === 0) {
+          <span class="field-error">No hay planes activos. <a routerLink="/plans">Ver planes</a></span>
+        }
+      </div>
+
+      <div class="field">
+        <label>Cliente</label>
+        <select class="input" formControlName="customerId">
+          <option [ngValue]="null" disabled>Elegí un cliente</option>
+          @for (customer of customers(); track customer.id) {
+            <option [ngValue]="customer.id">
+              {{ customer.firstName }} {{ customer.lastName }}
+            </option>
+          }
+        </select>
+        @if (customers().length === 0) {
+          <span class="field-error">No hay clientes. <a routerLink="/customers">Cargar uno</a></span>
+        }
+      </div>
+
+      <div class="field">
+        <label>Fecha de cotización <span class="muted">(opcional)</span></label>
+        <input class="input" type="date" formControlName="date" />
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" [disabled]="quoting()">
+      {{ quoting() ? 'Cotizando…' : 'Cotizar' }}
+    </button>
+  </form>
+
+  @if (quoteError()) {
+    <div class="alert alert-error">{{ quoteError() }}</div>
+  }
+
+  @if (result(); as quote) {
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>{{ quote.planName }}</h2>
+          <p class="card-subtitle">
+            {{ quote.customerName }} · al {{ quote.date | date: 'dd/MM/yyyy' }}
+          </p>
+        </div>
+      </div>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Integrante</th>
+            <th>Nombre</th>
+            <th class="num">Edad</th>
+            <th>Franja</th>
+            <th class="num">Precio</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of quote.lines; track $index) {
+            <tr>
+              <td>{{ memberLabel(line.memberType) }}</td>
+              <td>{{ line.fullName }}</td>
+              <td class="num">{{ line.age }}</td>
+              <td>{{ line.ageBandName }}</td>
+              <td class="num">{{ line.amount | currency: 'ARS' : 'symbol' : '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td colspan="4">Total mensual</td>
+            <td class="num">{{ quote.total | currency: 'ARS' : 'symbol' : '1.2-2' }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  }
+}

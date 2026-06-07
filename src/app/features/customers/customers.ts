@@ -1,0 +1,135 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { describeError } from '../../core/api-error';
+import { Customer, CustomerRequest } from '../../core/models/customer.model';
+import {
+  DOCUMENT_TYPE_LABELS,
+  DocumentType,
+  RELATIONSHIP_LABELS,
+  Relationship,
+} from '../../core/models/enums';
+import { CustomerService } from '../../core/services/customer.service';
+
+/** Listado de clientes y alta de un titular con su grupo familiar. */
+@Component({
+  selector: 'app-customers',
+  imports: [ReactiveFormsModule],
+  templateUrl: './customers.html',
+  styleUrl: './customers.css',
+})
+export class Customers {
+  private readonly fb = inject(FormBuilder);
+  private readonly customerService = inject(CustomerService);
+
+  readonly documentTypeLabels = DOCUMENT_TYPE_LABELS;
+  readonly documentTypes = Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[];
+  readonly relationshipLabels = RELATIONSHIP_LABELS;
+  readonly relationships = Object.keys(RELATIONSHIP_LABELS) as Relationship[];
+  readonly today = new Date().toISOString().slice(0, 10);
+
+  readonly loading = signal(true);
+  readonly listError = signal<string | null>(null);
+  readonly customers = signal<Customer[]>([]);
+
+  readonly showForm = signal(false);
+  readonly saving = signal(false);
+  readonly formError = signal<string | null>(null);
+  readonly successMessage = signal<string | null>(null);
+
+  readonly form = this.fb.group({
+    firstName: ['', Validators.required],
+    lastName: ['', Validators.required],
+    documentType: ['DNI' as DocumentType, Validators.required],
+    documentNumber: ['', Validators.required],
+    birthDate: ['', Validators.required],
+    email: ['', Validators.email],
+    phone: [''],
+    dependents: this.fb.array<FormGroup>([]),
+  });
+
+  constructor() {
+    this.loadCustomers();
+  }
+
+  get dependents(): FormArray<FormGroup> {
+    return this.form.get('dependents') as FormArray<FormGroup>;
+  }
+
+  loadCustomers(): void {
+    this.loading.set(true);
+    this.customerService.list().subscribe({
+      next: (customers) => {
+        this.customers.set(customers);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.listError.set(describeError(err));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  toggleForm(): void {
+    this.showForm.update((open) => !open);
+    this.successMessage.set(null);
+    this.formError.set(null);
+  }
+
+  addDependent(): void {
+    this.dependents.push(
+      this.fb.group({
+        relationship: ['CHILD' as Relationship, Validators.required],
+        firstName: ['', Validators.required],
+        lastName: ['', Validators.required],
+        birthDate: ['', Validators.required],
+      }),
+    );
+  }
+
+  removeDependent(index: number): void {
+    this.dependents.removeAt(index);
+  }
+
+  submit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    this.saving.set(true);
+    this.formError.set(null);
+
+    this.customerService.create(this.toRequest()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.successMessage.set('Cliente dado de alta correctamente.');
+        this.resetForm();
+        this.showForm.set(false);
+        this.loadCustomers();
+      },
+      error: (err) => {
+        this.formError.set(describeError(err));
+        this.saving.set(false);
+      },
+    });
+  }
+
+  /** Arma el cuerpo del request, omitiendo los campos opcionales vacíos. */
+  private toRequest(): CustomerRequest {
+    const raw = this.form.getRawValue();
+    return {
+      firstName: raw.firstName!,
+      lastName: raw.lastName!,
+      documentType: raw.documentType!,
+      documentNumber: raw.documentNumber!,
+      birthDate: raw.birthDate!,
+      email: raw.email || undefined,
+      phone: raw.phone || undefined,
+      dependents: this.dependents.controls.map((group) => group.getRawValue()),
+    };
+  }
+
+  private resetForm(): void {
+    this.dependents.clear();
+    this.form.reset({ documentType: 'DNI' });
+  }
+}

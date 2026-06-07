@@ -1,0 +1,138 @@
+<div class="row-between">
+  <div>
+    <h1>Clientes</h1>
+    <p class="muted">Titulares y su grupo familiar.</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="toggleForm()">
+    {{ showForm() ? 'Cerrar' : '+ Nuevo cliente' }}
+  </button>
+</div>
+
+@if (successMessage()) {
+  <div class="alert alert-success">{{ successMessage() }}</div>
+}
+
+@if (showForm()) {
+  <form class="card" [formGroup]="form" (ngSubmit)="submit()">
+    <h2>Nuevo cliente</h2>
+    <p class="card-subtitle">Los datos del titular son obligatorios; el grupo familiar es opcional.</p>
+
+    @if (formError()) {
+      <div class="alert alert-error">{{ formError() }}</div>
+    }
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Nombre</label>
+        <input class="input" type="text" formControlName="firstName" />
+      </div>
+      <div class="field">
+        <label>Apellido</label>
+        <input class="input" type="text" formControlName="lastName" />
+      </div>
+      <div class="field">
+        <label>Tipo de documento</label>
+        <select class="input" formControlName="documentType">
+          @for (type of documentTypes; track type) {
+            <option [value]="type">{{ documentTypeLabels[type] }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label>Número de documento</label>
+        <input class="input" type="text" formControlName="documentNumber" />
+      </div>
+      <div class="field">
+        <label>Fecha de nacimiento</label>
+        <input class="input" type="date" formControlName="birthDate" [max]="today" />
+      </div>
+      <div class="field">
+        <label>Email <span class="muted">(opcional)</span></label>
+        <input class="input" type="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.errors?.['email']) {
+          <span class="field-error">El email no es válido.</span>
+        }
+      </div>
+      <div class="field">
+        <label>Teléfono <span class="muted">(opcional)</span></label>
+        <input class="input" type="text" formControlName="phone" />
+      </div>
+    </div>
+
+    <div class="dependents" formArrayName="dependents">
+      <div class="row-between">
+        <h3>Grupo familiar</h3>
+        <button type="button" class="btn btn-ghost" (click)="addDependent()">+ Agregar integrante</button>
+      </div>
+
+      @if (dependents.length === 0) {
+        <p class="muted">Sin integrantes. El titular se cotiza solo.</p>
+      }
+
+      @for (dependent of dependents.controls; track $index) {
+        <div class="dependent-row" [formGroupName]="$index">
+          <div class="field">
+            <label>Parentesco</label>
+            <select class="input" formControlName="relationship">
+              @for (rel of relationships; track rel) {
+                <option [value]="rel">{{ relationshipLabels[rel] }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label>Nombre</label>
+            <input class="input" type="text" formControlName="firstName" />
+          </div>
+          <div class="field">
+            <label>Apellido</label>
+            <input class="input" type="text" formControlName="lastName" />
+          </div>
+          <div class="field">
+            <label>Fecha de nacimiento</label>
+            <input class="input" type="date" formControlName="birthDate" [max]="today" />
+          </div>
+          <button type="button" class="btn-danger-link remove-btn" (click)="removeDependent($index)">
+            Quitar
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar cliente' }}
+      </button>
+    </div>
+  </form>
+}
+
+@if (loading()) {
+  <p class="spinner">Cargando clientes…</p>
+} @else if (listError()) {
+  <div class="alert alert-error">{{ listError() }}</div>
+} @else if (customers().length === 0) {
+  <div class="card"><p class="muted">Todavía no hay clientes cargados.</p></div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Titular</th>
+          <th>Documento</th>
+          <th>Contacto</th>
+          <th class="num">Integrantes</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (customer of customers(); track customer.id) {
+          <tr>
+            <td><strong>{{ customer.firstName }} {{ customer.lastName }}</strong></td>
+            <td>{{ documentTypeLabels[customer.documentType] }} {{ customer.documentNumber }}</td>
+            <td>{{ customer.email || customer.phone || '—' }}</td>
+            <td class="num">{{ customer.dependents.length + 1 }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

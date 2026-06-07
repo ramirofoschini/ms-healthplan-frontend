@@ -1,59 +1,65 @@
-# MsHealthplanFrontend
+# ms-healthplan-frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.1.0.
+Front del MVP de **HealthPlan**, la herramienta interna para tasar y vender planes de obra social. Es el cliente web del backend [ms-healthplan](../ms-healthplan) (Spring Boot).
 
-## Development server
+Permite, sobre un único inicio de sesión, **ver el catálogo de planes**, **cargar clientes con su grupo familiar** y **simular cotizaciones** con el desglose por integrante.
 
-To start a local development server, run:
+## Stack
 
-```bash
-ng serve
-```
+- **Angular 20** (standalone components + signals)
+- TypeScript · CSS plano (sin librerías de UI)
+- HttpClient con interceptor para autenticación HTTP Basic
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Requisitos
 
-## Code scaffolding
+- Node 20+ y npm
+- El backend **ms-healthplan** corriendo en `http://localhost:8081` (ver su README).
+  El front lo consume a través de un proxy de desarrollo, así que **no hace falta configurar CORS**.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Cómo correr
 
 ```bash
-ng generate --help
+npm install
+npm start          # ng serve en http://localhost:4200
 ```
 
-## Building
+El proxy (`proxy.conf.json`) redirige todo lo que empiece con `/api` al backend en `:8081`.
 
-To build the project run:
+### Login
+
+La app usa la autenticación HTTP Basic del backend. Con la semilla de desarrollo:
+
+- Usuario: `admin`
+- Contraseña: `1234`
+
+Las credenciales se guardan en `sessionStorage` (sobreviven a un F5, no al cierre del navegador). No es un esquema seguro para producción; alcanza para la herramienta interna.
+
+## Vistas
+
+| Ruta          | Descripción                                                        |
+|---------------|--------------------------------------------------------------------|
+| `/login`      | Ingreso. Valida las credenciales contra el backend.                |
+| `/quote`      | Cotizador: elige plan + cliente, simula y muestra el desglose.     |
+| `/plans`      | Catálogo de planes (lectura).                                      |
+| `/customers`  | Listado y alta de clientes con su grupo familiar.                  |
+
+> Para cotizar, el backend necesita al menos **un plan activo con precios cargados** (por franja etaria) y **un cliente**. El alta de planes/precios es de rol `ADMIN`/`SUPERVISOR` y por ahora se hace desde la API (Swagger en `:8081/swagger-ui/index.html`).
+
+## Estructura
+
+```
+src/app/
+  core/
+    models/        interfaces que espejan los DTOs del backend
+    services/      un servicio por recurso (plans, customers, quotes, age-bands)
+    auth/          AuthService, interceptor (Basic + 401) y guard de rutas
+    api-error.ts   traducción de errores HTTP a mensajes legibles
+  features/        login, quote, plans, customers (lazy-loaded)
+  layout/          shell con navbar (rutas internas protegidas)
+```
+
+## Build de producción
 
 ```bash
-ng build
+npm run build      # artefactos en dist/
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

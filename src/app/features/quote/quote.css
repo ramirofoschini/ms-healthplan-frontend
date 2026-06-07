@@ -1,0 +1,11 @@
+.total-row td {
+  font-weight: 700;
+  font-size: 1.05rem;
+  border-bottom: none;
+  border-top: 2px solid var(--color-border);
+  padding-top: 0.9rem;
+}
+
+.total-row .num {
+  color: var(--color-primary);
+}

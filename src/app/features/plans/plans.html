@@ -1,0 +1,48 @@
+<div class="row-between">
+  <div>
+    <h1>Planes</h1>
+    <p class="muted">Catálogo de planes disponibles para cotizar.</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="spinner">Cargando planes…</p>
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else if (plans().length === 0) {
+  <div class="card"><p class="muted">No hay planes cargados.</p></div>
+} @else {
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Plan</th>
+          <th>Cobertura</th>
+          <th>Estado</th>
+          <th>Cartilla</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (plan of plans(); track plan.id) {
+          <tr>
+            <td>
+              <strong>{{ plan.name }}</strong>
+              @if (plan.comments) {
+                <div class="muted">{{ plan.comments }}</div>
+              }
+            </td>
+            <td>{{ coverageLabels[plan.coverageLevel] }}</td>
+            <td>
+              @if (plan.active) {
+                <span class="badge badge-on">Activo</span>
+              } @else {
+                <span class="badge badge-off">Inactivo</span>
+              }
+            </td>
+            <td>{{ plan.clinics || '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

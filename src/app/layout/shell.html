@@ -1,0 +1,21 @@
+<header class="navbar">
+  <div class="brand">
+    <span class="brand-mark">+</span>
+    <span>HealthPlan</span>
+  </div>
+
+  <nav class="nav-links">
+    <a routerLink="/quote" routerLinkActive="active">Cotizar</a>
+    <a routerLink="/plans" routerLinkActive="active">Planes</a>
+    <a routerLink="/customers" routerLinkActive="active">Clientes</a>
+  </nav>
+
+  <div class="nav-user">
+    <span class="muted">{{ username() }}</span>
+    <button type="button" class="btn btn-ghost" (click)="logout()">Salir</button>
+  </div>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>
