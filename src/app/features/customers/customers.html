@@ -46,6 +46,7 @@
       </div>
 
       @if (result.errors.length > 0) {
+        <div class="table-wrap">
         <table class="table">
           <thead>
             <tr>
@@ -62,6 +63,7 @@
             }
           </tbody>
         </table>
+        </div>
       }
     }
   </div>
@@ -173,6 +175,7 @@
   <div class="card"><p class="muted">Todavía no hay clientes cargados.</p></div>
 } @else {
   <div class="card">
+    <div class="table-wrap">
     <table class="table">
       <thead>
         <tr>
@@ -197,5 +200,6 @@
         }
       </tbody>
     </table>
+    </div>
   </div>
 }

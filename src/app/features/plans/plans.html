@@ -61,6 +61,7 @@
   <div class="card"><p class="muted">No hay planes cargados. Creá el primero con “+ Nuevo plan”.</p></div>
 } @else {
   <div class="card">
+    <div class="table-wrap">
     <table class="table">
       <thead>
         <tr>
@@ -97,6 +98,7 @@
         }
       </tbody>
     </table>
+    </div>
   </div>
 }
 
@@ -142,6 +144,7 @@
     } @else if (prices().length === 0) {
       <p class="muted">Sin precios cargados para este plan.</p>
     } @else {
+      <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
@@ -160,6 +163,7 @@
           }
         </tbody>
       </table>
+      </div>
     }
   </div>
 }

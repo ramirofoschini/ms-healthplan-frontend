@@ -165,9 +165,22 @@ select.input:focus {
 }
 
 /* ---- Tablas ---- */
+/* Contenedor para que las tablas anchas se deslicen en pantallas chicas
+   en lugar de desbordar o cortarse. */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
+}
+
+@media (max-width: 640px) {
+  .table {
+    min-width: 480px;
+  }
 }
 
 .table th,
