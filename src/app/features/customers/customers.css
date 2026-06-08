@@ -23,6 +23,16 @@
   }
 }
 
+@media (max-width: 480px) {
+  .dependent-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dependent-row .remove-btn {
+    justify-self: start;
+  }
+}
+
 .form-actions {
   margin-top: 1.25rem;
 }
