@@ -60,6 +60,7 @@
             {{ quote.customerName }} · al {{ quote.date | date: 'dd/MM/yyyy' }}
           </p>
         </div>
+        <button type="button" class="btn btn-ghost" (click)="downloadPdf()">Descargar PDF</button>
       </div>
 
       <table class="table">
