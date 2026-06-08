@@ -1,6 +1,8 @@
+import { environment } from '../../environments/environment';
+
 /**
- * Ruta base de la API. En desarrollo se usa una ruta relativa que el proxy de
- * Angular (proxy.conf.json) redirige al backend Spring Boot en :8081, evitando
- * problemas de CORS sin tocar el servidor.
+ * Ruta base de la API. En desarrollo es relativa (la resuelve el proxy de
+ * Angular hacia :8081, evitando CORS); en producción es la URL absoluta del
+ * backend definida en environment.prod.ts.
  */
-export const API_BASE = '/api/v1';
+export const API_BASE = environment.apiBaseUrl;
