@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { describeError } from '../../core/api-error';
+import { CustomerImportResult } from '../../core/models/customer-import.model';
 import { Customer, CustomerRequest } from '../../core/models/customer.model';
 import {
   DOCUMENT_TYPE_LABELS,
@@ -37,6 +38,14 @@ export class Customers {
   readonly formError = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
 
+  // --- Importación masiva (Excel) ---
+  readonly showImport = signal(false);
+  readonly importing = signal(false);
+  readonly importError = signal<string | null>(null);
+  readonly importResult = signal<CustomerImportResult | null>(null);
+  readonly selectedFileName = signal<string | null>(null);
+  private selectedFile: File | null = null;
+
   readonly form = this.fb.group({
     firstName: ['', Validators.required],
     lastName: ['', Validators.required],
@@ -66,6 +75,62 @@ export class Customers {
       error: (err) => {
         this.listError.set(describeError(err));
         this.loading.set(false);
+      },
+    });
+  }
+
+  // --- Importación masiva ---
+
+  toggleImport(): void {
+    this.showImport.update((open) => !open);
+    this.importError.set(null);
+    this.importResult.set(null);
+    this.selectedFile = null;
+    this.selectedFileName.set(null);
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.selectedFile = input.files?.[0] ?? null;
+    this.selectedFileName.set(this.selectedFile?.name ?? null);
+    this.importResult.set(null);
+    this.importError.set(null);
+  }
+
+  downloadTemplate(): void {
+    this.customerService.downloadTemplate().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'plantilla-clientes.xlsx';
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: (err) => this.importError.set(describeError(err)),
+    });
+  }
+
+  runImport(): void {
+    if (!this.selectedFile) {
+      this.importError.set('Elegí un archivo Excel primero.');
+      return;
+    }
+    this.importing.set(true);
+    this.importError.set(null);
+    this.importResult.set(null);
+
+    this.customerService.importExcel(this.selectedFile).subscribe({
+      next: (result) => {
+        this.importing.set(false);
+        this.importResult.set(result);
+        if (result.created > 0) {
+          this.loadCustomers();
+        }
+      },
+      error: (err) => {
+        this.importError.set(describeError(err));
+        this.importing.set(false);
       },
     });
   }

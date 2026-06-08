@@ -3,10 +3,69 @@
     <h1>Clientes</h1>
     <p class="muted">Titulares y su grupo familiar.</p>
   </div>
-  <button type="button" class="btn btn-primary" (click)="toggleForm()">
-    {{ showForm() ? 'Cerrar' : '+ Nuevo cliente' }}
-  </button>
+  <div class="header-actions">
+    <button type="button" class="btn btn-ghost" (click)="toggleImport()">
+      {{ showImport() ? 'Cerrar importación' : 'Importar Excel' }}
+    </button>
+    <button type="button" class="btn btn-primary" (click)="toggleForm()">
+      {{ showForm() ? 'Cerrar' : '+ Nuevo cliente' }}
+    </button>
+  </div>
 </div>
+
+@if (showImport()) {
+  <div class="card">
+    <h2>Importar clientes desde Excel</h2>
+    <p class="card-subtitle">
+      Una fila por titular. Descargá la plantilla para ver el formato (Nombre, Apellido,
+      Tipo y Nº de documento, Fecha de nacimiento, Email y Teléfono).
+    </p>
+
+    @if (importError()) {
+      <div class="alert alert-error">{{ importError() }}</div>
+    }
+
+    <div class="import-controls">
+      <button type="button" class="btn btn-ghost" (click)="downloadTemplate()">Descargar plantilla</button>
+      <input type="file" accept=".xlsx" (change)="onFileSelected($event)" />
+      <button type="button" class="btn btn-primary" [disabled]="importing()" (click)="runImport()">
+        {{ importing() ? 'Importando…' : 'Importar' }}
+      </button>
+    </div>
+
+    @if (importResult(); as result) {
+      <div
+        class="alert"
+        [class.alert-success]="result.errors.length === 0"
+        [class.alert-error]="result.errors.length > 0"
+      >
+        {{ result.created }} de {{ result.totalRows }} cliente(s) creado(s).
+        @if (result.errors.length > 0) {
+          {{ result.errors.length }} fila(s) con error.
+        }
+      </div>
+
+      @if (result.errors.length > 0) {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fila</th>
+              <th>Error</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (err of result.errors; track $index) {
+              <tr>
+                <td>{{ err.row }}</td>
+                <td>{{ err.message }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+  </div>
+}
 
 @if (successMessage()) {
   <div class="alert alert-success">{{ successMessage() }}</div>
