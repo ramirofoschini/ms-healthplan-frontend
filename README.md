@@ -61,5 +61,34 @@ src/app/
 ## Build de producción
 
 ```bash
-npm run build      # artefactos en dist/
+npm run build      # artefactos en dist/ms-healthplan-frontend/browser
 ```
+
+En producción **no hay proxy**: el build usa `src/environments/environment.prod.ts`, que apunta a la URL absoluta del backend.
+
+## Deploy (Render Static Site)
+
+El front se despliega como **Static Site** en Render (mismo proveedor que el backend). Pasos:
+
+1. **Apuntar al backend.** Editá `src/environments/environment.prod.ts` y poné en `apiBaseUrl` la URL pública de tu backend en Render (ej. `https://ms-healthplan-xxxx.onrender.com/api/v1`). Se fija en build time.
+
+2. **Subir este repo a GitHub** (Render despliega desde Git):
+   ```bash
+   git remote add origin <url-del-repo-en-github>
+   git push -u origin master
+   ```
+
+3. **Crear el sitio en Render.** New → **Blueprint** (detecta el `render.yaml`) o New → **Static Site** con:
+   - Build Command: `npm ci && npm run build`
+   - Publish Directory: `dist/ms-healthplan-frontend/browser`
+   - Rewrite rule: `/*` → `/index.html` (ya viene en `render.yaml`)
+
+   Render te dará una URL tipo `https://ms-healthplan-frontend.onrender.com`.
+
+4. **Habilitar CORS en el backend.** En el servicio del **backend** en Render, agregá la variable de entorno:
+   ```
+   CORS_ALLOWED_ORIGINS = https://<tu-front>.onrender.com
+   ```
+   y **redesplegá el backend** (el perfil `prod` no tiene default: sin esta variable la app no arranca). El cambio de CORS vive en la rama `feat-cors` del backend.
+
+> Orden práctico: como las URLs se conocen recién al crear cada servicio, suele hacerse en dos pasadas — primero desplegás, anotás las URLs, completás `environment.prod.ts` (front) y `CORS_ALLOWED_ORIGINS` (backend), y volvés a desplegar.
