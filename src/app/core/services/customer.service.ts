@@ -21,6 +21,10 @@ export class CustomerService {
     return this.http.post<Customer>(`${API_BASE}/customers`, request);
   }
 
+  update(id: number, request: CustomerRequest): Observable<Customer> {
+    return this.http.put<Customer>(`${API_BASE}/customers/${id}`, request);
+  }
+
   addDependent(customerId: number, request: DependentRequest): Observable<Customer> {
     return this.http.post<Customer>(`${API_BASE}/customers/${customerId}/dependents`, request);
   }

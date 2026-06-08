@@ -1,0 +1,58 @@
+.field-check {
+  justify-content: flex-end;
+}
+
+.field-check label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.9rem;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+
+.price-form {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 1rem;
+  background: #f8fafb;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+}
+
+.price-form .field {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .price-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}

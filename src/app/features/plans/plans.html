@@ -1,16 +1,64 @@
 <div class="row-between">
   <div>
     <h1>Planes</h1>
-    <p class="muted">Catálogo de planes disponibles para cotizar.</p>
+    <p class="muted">Catálogo de planes y su tarifario por franja etaria.</p>
   </div>
+  <button type="button" class="btn btn-primary" (click)="newPlan()">+ Nuevo plan</button>
 </div>
+
+@if (feedback()) {
+  <div class="alert alert-success">{{ feedback() }}</div>
+}
+
+@if (showPlanForm()) {
+  <form class="card" [formGroup]="planForm" (ngSubmit)="savePlan()">
+    <h2>{{ editingPlanId() ? 'Editar plan' : 'Nuevo plan' }}</h2>
+
+    @if (planError()) {
+      <div class="alert alert-error">{{ planError() }}</div>
+    }
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Nombre</label>
+        <input class="input" type="text" formControlName="name" />
+      </div>
+      <div class="field">
+        <label>Nivel de cobertura</label>
+        <select class="input" formControlName="coverageLevel">
+          @for (level of coverageLevels; track level) {
+            <option [value]="level">{{ coverageLabels[level] }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label>Cartilla / clínicas</label>
+        <input class="input" type="text" formControlName="clinics" />
+      </div>
+      <div class="field">
+        <label>Comentarios</label>
+        <input class="input" type="text" formControlName="comments" />
+      </div>
+      <div class="field field-check">
+        <label><input type="checkbox" formControlName="active" /> Activo</label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="savingPlan()">
+        {{ savingPlan() ? 'Guardando…' : 'Guardar plan' }}
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="cancelPlan()">Cancelar</button>
+    </div>
+  </form>
+}
 
 @if (loading()) {
   <p class="spinner">Cargando planes…</p>
 } @else if (error()) {
   <div class="alert alert-error">{{ error() }}</div>
 } @else if (plans().length === 0) {
-  <div class="card"><p class="muted">No hay planes cargados.</p></div>
+  <div class="card"><p class="muted">No hay planes cargados. Creá el primero con “+ Nuevo plan”.</p></div>
 } @else {
   <div class="card">
     <table class="table">
@@ -20,6 +68,7 @@
           <th>Cobertura</th>
           <th>Estado</th>
           <th>Cartilla</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -40,9 +89,77 @@
               }
             </td>
             <td>{{ plan.clinics || '—' }}</td>
+            <td class="actions">
+              <button type="button" class="btn-link" (click)="editPlan(plan)">Editar</button>
+              <button type="button" class="btn-link" (click)="openPrices(plan)">Precios</button>
+            </td>
           </tr>
         }
       </tbody>
     </table>
+  </div>
+}
+
+@if (pricesPlan(); as plan) {
+  <div class="card">
+    <div class="row-between">
+      <div>
+        <h2>Precios · {{ plan.name }}</h2>
+        <p class="card-subtitle">Un monto mensual por franja etaria. Para cotizar, cargá las franjas que uses.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" (click)="closePrices()">Cerrar</button>
+    </div>
+
+    @if (priceError()) {
+      <div class="alert alert-error">{{ priceError() }}</div>
+    }
+
+    <form class="price-form" [formGroup]="priceForm" (ngSubmit)="addPrice()">
+      <div class="field">
+        <label>Franja</label>
+        <select class="input" formControlName="ageBandId">
+          <option [ngValue]="null" disabled>Elegí una franja</option>
+          @for (band of ageBands(); track band.id) {
+            <option [ngValue]="band.id">{{ band.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label>Monto</label>
+        <input class="input" type="number" min="1" step="0.01" formControlName="amount" />
+      </div>
+      <div class="field">
+        <label>Vigente desde</label>
+        <input class="input" type="date" formControlName="validFrom" />
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="savingPrice()">
+        {{ savingPrice() ? 'Agregando…' : 'Agregar precio' }}
+      </button>
+    </form>
+
+    @if (pricesLoading()) {
+      <p class="spinner">Cargando precios…</p>
+    } @else if (prices().length === 0) {
+      <p class="muted">Sin precios cargados para este plan.</p>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Franja</th>
+            <th class="num">Monto</th>
+            <th>Vigente desde</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (price of prices(); track price.id) {
+            <tr>
+              <td>{{ price.ageBandName }}</td>
+              <td class="num">{{ price.amount | currency: 'ARS' : 'symbol' : '1.2-2' }}</td>
+              <td>{{ price.validFrom | date: 'dd/MM/yyyy' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
   </div>
 }

@@ -10,7 +10,7 @@ import {
 } from '../../core/models/enums';
 import { CustomerService } from '../../core/services/customer.service';
 
-/** Listado de clientes y alta de un titular con su grupo familiar. */
+/** Listado, alta y edición de clientes (titular + grupo familiar). */
 @Component({
   selector: 'app-customers',
   imports: [ReactiveFormsModule],
@@ -32,6 +32,7 @@ export class Customers {
   readonly customers = signal<Customer[]>([]);
 
   readonly showForm = signal(false);
+  readonly editingId = signal<number | null>(null);
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
@@ -69,21 +70,43 @@ export class Customers {
     });
   }
 
+  /** Botón del encabezado: cierra el formulario o lo abre en modo alta. */
   toggleForm(): void {
-    this.showForm.update((open) => !open);
-    this.successMessage.set(null);
+    if (this.showForm()) {
+      this.showForm.set(false);
+      return;
+    }
+    this.newCustomer();
+  }
+
+  newCustomer(): void {
+    this.editingId.set(null);
+    this.resetForm();
     this.formError.set(null);
+    this.successMessage.set(null);
+    this.showForm.set(true);
+  }
+
+  editCustomer(customer: Customer): void {
+    this.editingId.set(customer.id);
+    this.dependents.clear();
+    customer.dependents.forEach((d) => this.dependents.push(this.dependentGroup(d)));
+    this.form.patchValue({
+      firstName: customer.firstName,
+      lastName: customer.lastName,
+      documentType: customer.documentType,
+      documentNumber: customer.documentNumber,
+      birthDate: customer.birthDate,
+      email: customer.email ?? '',
+      phone: customer.phone ?? '',
+    });
+    this.formError.set(null);
+    this.successMessage.set(null);
+    this.showForm.set(true);
   }
 
   addDependent(): void {
-    this.dependents.push(
-      this.fb.group({
-        relationship: ['CHILD' as Relationship, Validators.required],
-        firstName: ['', Validators.required],
-        lastName: ['', Validators.required],
-        birthDate: ['', Validators.required],
-      }),
-    );
+    this.dependents.push(this.dependentGroup());
   }
 
   removeDependent(index: number): void {
@@ -95,13 +118,20 @@ export class Customers {
       this.form.markAllAsTouched();
       return;
     }
+    const id = this.editingId();
     this.saving.set(true);
     this.formError.set(null);
 
-    this.customerService.create(this.toRequest()).subscribe({
+    const request = this.toRequest();
+    const op = id
+      ? this.customerService.update(id, request)
+      : this.customerService.create(request);
+
+    op.subscribe({
       next: () => {
         this.saving.set(false);
-        this.successMessage.set('Cliente dado de alta correctamente.');
+        this.successMessage.set(id ? 'Cliente actualizado.' : 'Cliente dado de alta correctamente.');
+        this.editingId.set(null);
         this.resetForm();
         this.showForm.set(false);
         this.loadCustomers();
@@ -110,6 +140,20 @@ export class Customers {
         this.formError.set(describeError(err));
         this.saving.set(false);
       },
+    });
+  }
+
+  private dependentGroup(dependent?: {
+    relationship: Relationship;
+    firstName: string;
+    lastName: string;
+    birthDate: string;
+  }): FormGroup {
+    return this.fb.group({
+      relationship: [dependent?.relationship ?? ('CHILD' as Relationship), Validators.required],
+      firstName: [dependent?.firstName ?? '', Validators.required],
+      lastName: [dependent?.lastName ?? '', Validators.required],
+      birthDate: [dependent?.birthDate ?? '', Validators.required],
     });
   }
 

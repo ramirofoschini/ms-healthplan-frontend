@@ -26,3 +26,22 @@
 .form-actions {
   margin-top: 1.25rem;
 }
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.9rem;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}

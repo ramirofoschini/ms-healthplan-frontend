@@ -14,7 +14,7 @@
 
 @if (showForm()) {
   <form class="card" [formGroup]="form" (ngSubmit)="submit()">
-    <h2>Nuevo cliente</h2>
+    <h2>{{ editingId() ? 'Editar cliente' : 'Nuevo cliente' }}</h2>
     <p class="card-subtitle">Los datos del titular son obligatorios; el grupo familiar es opcional.</p>
 
     @if (formError()) {
@@ -100,7 +100,7 @@
 
     <div class="form-actions">
       <button type="submit" class="btn btn-primary" [disabled]="saving()">
-        {{ saving() ? 'Guardando…' : 'Guardar cliente' }}
+        {{ saving() ? 'Guardando…' : editingId() ? 'Guardar cambios' : 'Guardar cliente' }}
       </button>
     </div>
   </form>
@@ -121,6 +121,7 @@
           <th>Documento</th>
           <th>Contacto</th>
           <th class="num">Integrantes</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -130,6 +131,9 @@
             <td>{{ documentTypeLabels[customer.documentType] }} {{ customer.documentNumber }}</td>
             <td>{{ customer.email || customer.phone || '—' }}</td>
             <td class="num">{{ customer.dependents.length + 1 }}</td>
+            <td class="actions">
+              <button type="button" class="btn-link" (click)="editCustomer(customer)">Editar</button>
+            </td>
           </tr>
         }
       </tbody>
